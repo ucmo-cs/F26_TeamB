@@ -53,7 +53,7 @@ public class LoanPaymentCalculationService {
             if(remainingBalance <= 0){
                 totalPlusInterest += remainingBalance; // if remaining balance a negative remove from total amount paid since not paid
                 // Rounding has to be earlier Math.round(totalPlusInterest); // Round it so that it is a dollar.
-                loan.setLoanEndDate(loan.getLoanDate().plusMonths(paymentsMade * 12L / recurring).plusDays(Math.round(paymentsMade * 12L % recurring * 365.0 / 12 / recurring))); // Set loan end date to be the current date
+                loan.setLoanEndDate(recurring == 12 ? loan.getLoanDate().plusMonths(paymentsMade) : loan.getLoanDate().plusWeeks(paymentsMade * 52L / recurring)); // Monthly: whole months. Bi-weekly/weekly: whole weeks (26 bi-weekly payments = 364 days, not 365)
                 loan.setTotalAndInterest(totalPlusInterest);
                 break;
             }
