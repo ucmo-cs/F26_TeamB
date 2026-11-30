@@ -13,7 +13,7 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class Loan {
 
-    // ID, autoincrements.
+    // Loan ID autoincrements.
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -27,7 +27,7 @@ public class Loan {
 
     private LocalDate loanDate;                 // date the loan was taken out
     private LocalDate loanEndDate;              // Date at which loan is completely paid off
-    private int monthsToEndDate = 12;                // Hello
+    private int monthsToEndDate = 12;                // months until the end date is reached
 
     private long originalAmount;                // The original amount of money the loan was.
     private Long remainingBalance;              // amount still owed.
@@ -38,7 +38,7 @@ public class Loan {
     private Double interestRate = 5.0;  // annual rate (Pretend percent).
     private long totalAndInterest;      // Total amount you will have paid with plan.
 
-    private String paymentFrequency;
+    private String paymentFrequency;    //Frequency at which payments are made; Can be weekly, bi-weekly, or monthly
 
-    private Long customerId;
+    private Long customerId;            //Customer id associated with the loan
 }

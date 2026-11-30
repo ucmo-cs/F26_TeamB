@@ -19,10 +19,11 @@ public class LoanService {
     private final LogInService logInService;
     private final LoanPaymentCalculationService loanPaymentCalculationService;
 
-
+    //Creates a new loan
     @Transactional
     public Loan create(Loan loan) {
-        //Checks to see if the customer already exists. If a customer is not returned a new customer is created.
+        //Checks to see if the customer already exists.
+        // If a customer is not returned a new customer is created.
         Customer customer = customerRepository
                 .findByFirstNameAndLastName(loan.getCustomerFirstName(), loan.getCustomerLastName())
                 .orElseGet(() -> {
@@ -49,10 +50,12 @@ public class LoanService {
         return loanRepository.save(loan);
     }
 
+    //Returns all the loans in the database
     public List<Loan> findAll() {
         return loanRepository.findAll();
     }
 
+    //Returns a loan based on the loan id
     public Loan getLoanById(Long id){
         return loanRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));

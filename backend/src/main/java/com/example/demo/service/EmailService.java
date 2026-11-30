@@ -13,6 +13,8 @@ public class EmailService {
         this.mailSender = mailSender;
     }
 
+    //Email system to send emails to customers
+    //Can change the destination, subject, and body of the email
     public void sendEmail(String to, String subject, String body) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom("emailingservice89@gmail.com");

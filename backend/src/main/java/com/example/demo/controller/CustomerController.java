@@ -26,26 +26,26 @@ public class CustomerController {
         return new ResponseEntity<>(customerService.create(customer), HttpStatus.CREATED);
     }
 
-    //Get a customer record based on the id
+    //Gets a customer record based on the customer id
     @GetMapping ("/api/customer/{id}")
     public Customer getCustomer(@PathVariable Long id){
         return customerService.getCustomerById(id);
     }
 
-    //Update customer information
+    //Updates customer information
     @PatchMapping ("/api/customer/{id}")
     public ResponseEntity<Customer> updateCustomer(@PathVariable Long id, @RequestBody Customer customer){
         return ResponseEntity.ok(customerService.update(id, customer));
     }
 
-    //Update Customer Password
+    //Updates the customer's Password
     @PatchMapping ("/api/customer/password/{id}")
     public ResponseEntity<String> updatePassword(@PathVariable Long id, @RequestBody LogIn logIn){
         logInService.updatePassword(id, logIn.getPassword());
         return ResponseEntity.ok("Password updated successfully");
     }
 
-    //Get loan record based on customer id
+    //Gets loan record based on customer id
     @GetMapping("/api/customer/{id}/loans")
     public List<Loan> getLoans(@PathVariable Long id) {
         return customerService.getLoansByCustomerId(id);

@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class Customer {
 
+    //Customer ID auto increments
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -26,7 +27,7 @@ public class Customer {
     @Pattern (regexp = "^[a-zA-Z]{1,50}$", message = "Last name must contain only [1-50] letters")
     private String lastName;
 
-    
+    //email is required for creation, phone number may be added later
     private String email;
     private String phoneNumber;
 

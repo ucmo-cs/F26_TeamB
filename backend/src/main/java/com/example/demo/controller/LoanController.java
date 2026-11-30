@@ -19,13 +19,15 @@ public class LoanController {
 
     private final LoanService loanService;
 
-    // GET http://localhost:8081/api/admin Get All Loans for Admin view.
+    // GET http://localhost:8081/api/admin
+    // Gets all loans for admin view.
     @GetMapping("/admin")
     public List<Loan> getLoans() {
         return loanService.findAll();
     }
 
-    // POST http://localhost:8081/api/loan Loan creation.
+    // POST http://localhost:8081/api/loan
+    // Creates a new loan
     @PostMapping("/loan")
     public ResponseEntity<Loan> create(@RequestBody Loan loan) {
         return new ResponseEntity<>(loanService.create(loan), HttpStatus.CREATED);

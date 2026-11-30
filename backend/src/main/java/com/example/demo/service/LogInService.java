@@ -14,6 +14,7 @@ import java.util.Locale;
 @Service
 @AllArgsConstructor
 public class LogInService {
+	//Variables for password generation
 	private static final String LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 	private static final String NUMBERS = "0123456789";
 	private static final String SPECIAL_CHARACTERS = "!@#$*";
@@ -24,20 +25,24 @@ public class LogInService {
 	private final CustomerRepository customerRepository;
 	private final EmailService emailService;
 
+	//Creates a new user
 	@Transactional
 	public LogIn create(LogIn registeredUser){
 		return logInRepository.save(registeredUser);
 	}
 
+	//Creates new user credentials and sends an email to the user with those credentials
 	@Transactional
 	public LogIn createCustomerCredentials(Customer customer) {
 
+		//If first and last name are NULL, throw exception
 		if (customer.getId() == null
 				|| customer.getFirstName() == null || customer.getFirstName().isBlank()
 				|| customer.getLastName() == null || customer.getLastName().isBlank()) {
 			throw new IllegalArgumentException("Customer ID, first name, and last name are required");
 		}
 
+		//Set the user variables to those entered in
 		String firstName = customer.getFirstName().trim();
 		String lastName = customer.getLastName().trim();
 		LogIn credentials = new LogIn();
@@ -51,25 +56,32 @@ public class LogInService {
 		credentials.setRole("customer");
 		credentials.setCustomerId(customer.getId());
 
+		//Sends credentials to the customer using email and saves the credentials to the database
 		emailService.sendEmail(customer.getEmail(), "Credentials", "username: " + credentials.getUserName() + "\npassword: " + credentials.getPassword());
 		return logInRepository.save(credentials);
 	}
 
+	//Finds the customer record from an email and sends a temporary password to the customer's email
 	@Transactional
 	public LogIn forgotPassword(String email){
+		//Finds the customer record based on the email
 		Customer customer = customerRepository.findByEmailIgnoreCase(email.trim()).orElse(null);
 		if (customer == null) {
 			return null;
 		}
 
+		//Sets the customer's password to the temporary password
 		LogIn credentials = logInRepository.findByCustomerId(customer.getId());
 		String temporaryPassword = generateTemporaryPassword();
 		credentials.setPassword(temporaryPassword);
 		logInRepository.save(credentials);
+
+		//Sends an email to the customer with the temporary password
 		emailService.sendEmail(customer.getEmail(), "Password reset", "Your temporary password is: " + temporaryPassword);
 		return credentials;
 	}
 
+	//Updates a customer's password
 	@Transactional
 	public LogIn updatePassword(Long id, String newPassword){
 		LogIn credentials = logInRepository.findByCustomerId(id);
@@ -77,11 +89,13 @@ public class LogInService {
 		return logInRepository.save(credentials);
 	}
 
+	//Returns the credentials if found, for validation
 	@Transactional
 	public LogIn getCredentials(String userName, String password){
 		return logInRepository.findByUserNameAndPassword(userName, password);
 	}
 
+	//Generates a password based on the customer's first name, last name, and their id
 	private String generatePassword(Customer customer) {
 		char firstName = customer.getFirstName().charAt(0);
 		char lastName = customer.getLastName().charAt(0);
@@ -89,6 +103,8 @@ public class LogInService {
 
 		return "" + firstName + lastName + id + "00";
 	}
+
+	//Generates a random password
 	private String generateTemporaryPassword() {
 		char[] password = new char[12];
 		password[0] = LETTERS.charAt(RANDOM.nextInt(LETTERS.length()));

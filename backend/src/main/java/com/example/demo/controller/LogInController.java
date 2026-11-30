@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 public class LogInController {
 	private final LogInService logInService;
 
+	//Checks to see if the user credentials are valid
 	@PostMapping("/api/login")
 	public ResponseEntity<?> validate(@RequestBody LogIn user){
 
@@ -29,12 +30,14 @@ public class LogInController {
 		return new ResponseEntity<>(userInfo, HttpStatus.OK);
 	}
 
+	//Creates new user credentials
 	@PostMapping("/api/login/add")
 	public ResponseEntity<?> addUser(@RequestBody LogIn user){
 
 		return new ResponseEntity<>(logInService.create(user), HttpStatus.CREATED);
 	}
 
+	//Sends an email to a user who forgot their password
 	@PostMapping("/api/login/forget")
 	public ResponseEntity<String> forgotPassword(@RequestBody Customer customer){
 		if (customer == null || customer.getEmail() == null || customer.getEmail().isBlank()) {

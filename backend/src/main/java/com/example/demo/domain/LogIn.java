@@ -15,13 +15,16 @@ import lombok.NoArgsConstructor;
 @Entity // From JPA
 public class LogIn {
 
-	@Id // From JPA
-	@GeneratedValue(strategy = GenerationType.IDENTITY) // From JPA. Whenever adding new data it will automatically increase
+	//Login id auto increments
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
-	private String firstName;
-	private String lastName;
-	private String userName;
-	private String password;
-	private String role; 
-	private Long customerId;
+
+	//Login variables
+	private String firstName;	//firstname of the user
+	private String lastName;	//lastname of the user
+	private String userName;	//username to log in with
+	private String password;	//password to log in with
+	private String role; 		//role of the user; Can be Admin or Customer
+	private Long customerId;	//customer id of the user, NULL if an admin user
 }
