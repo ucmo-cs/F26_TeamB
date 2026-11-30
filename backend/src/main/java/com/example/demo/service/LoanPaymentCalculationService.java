@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 @Service
 @AllArgsConstructor
@@ -29,13 +30,18 @@ public class LoanPaymentCalculationService {
         long totalPlusInterest = 0;
         int paymentsMade = 0;
 
+        // Ensure that a loan six months into being paid off actually has 6 less months to pay
         int totalPayments = (int) Math.ceil(loan.getMonthsToEndDate() * recurring / 12.0);
+        int paymentsPassed = (int) Math.max(0, recurring == 12 ? ChronoUnit.MONTHS.between(loan.getLoanDate(), LocalDate.now()) : ChronoUnit.WEEKS.between(loan.getLoanDate(), LocalDate.now()) * recurring / 52); // Payments already due since the loan date
+        int paymentsLeft = Math.max(1, totalPayments - paymentsPassed); // Only spread the balance over the payments left (at least 1, so no divide by zero)
+        paymentsMade = paymentsPassed; // Payoff date is counted from the loan date, so start after the payments already passed
+
         // Amoritization formula (partial). 1 Problem. It is not setup for years. Instead of recurring it needs to be total number of payments.
         double periodicInterest = interest / recurring; // This adjusts interest so that payment amount is geared for 1 year.
-        paymentAmount = (long) Math.ceil(remainingBalance * ((periodicInterest * Math.pow(1 + periodicInterest, totalPayments)) / (Math.pow(1 + periodicInterest, totalPayments) - 1)));
+        paymentAmount = (long) Math.ceil(remainingBalance * ((periodicInterest * Math.pow(1 + periodicInterest, paymentsLeft)) / (Math.pow(1 + periodicInterest, paymentsLeft) - 1)));
         // Past the payoff-by date (loanDate + monthsToEndDate): the whole remaining balance,
         // plus this period's interest, is due in the next/current payment.
-        boolean pastPayoffDate = LocalDate.now().isAfter(loan.getLoanDate().plusMonths(loan.getMonthsToEndDate()));
+        boolean pastPayoffDate = paymentsPassed >= totalPayments || LocalDate.now().isAfter(loan.getLoanDate().plusMonths(loan.getMonthsToEndDate())); // Also true on the last payment's due date
         if (pastPayoffDate) {
             paymentAmount = remainingBalance + Math.round(remainingBalance * periodicInterest);
         }
