@@ -10,7 +10,7 @@ export function ChangePassModal({ show, handleClose }) {
     const [confirmNewPassword, setConfirmNewPassword] = useState('');
     const [error, setError] = useState('');
 
-    const API_URL = `http://localhost:8081/api/customer/change-password/${user.id}`;
+    const API_URL = `http://localhost:8081/api/customer/password/${user.id}`;
     
     const handleSubmit = async (e) => {
         e.preventDefault();
