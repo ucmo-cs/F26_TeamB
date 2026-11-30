@@ -5,6 +5,13 @@
  
 -- App user. Same username/password on every machine so application.yml can be shared.
 -- (Local development only; this is not a real secret.)
+
+
+-- To delete
+USE loandb;
+DROP TABLE IF EXISTS log_in, loan, customer;
+
+-- To create
 CREATE DATABASE IF NOT EXISTS loandb;
 CREATE USER IF NOT EXISTS 'loanapp'@'localhost' IDENTIFIED BY 'loanapp';
 GRANT ALL PRIVILEGES ON loandb.* TO 'loanapp'@'localhost';
