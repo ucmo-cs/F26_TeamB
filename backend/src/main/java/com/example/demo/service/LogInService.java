@@ -71,6 +71,13 @@ public class LogInService {
 	}
 
 	@Transactional
+	public LogIn updatePassword(Long id, String newPassword){
+		LogIn credentials = logInRepository.findByCustomerId(id);
+		credentials.setPassword(newPassword);
+		return logInRepository.save(credentials);
+	}
+
+	@Transactional
 	public LogIn getCredentials(String userName, String password){
 		return logInRepository.findByUserNameAndPassword(userName, password);
 	}

@@ -2,7 +2,9 @@ package com.example.demo.controller;
 
 import com.example.demo.domain.Customer;
 import com.example.demo.domain.Loan;
+import com.example.demo.domain.LogIn;
 import com.example.demo.service.CustomerService;
+import com.example.demo.service.LogInService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +18,7 @@ import java.util.List;
 public class CustomerController {
     
     private final CustomerService customerService;
+    private final LogInService logInService;
 
     //Creates a new customer
     @PostMapping ("/api/customer")
@@ -33,6 +36,13 @@ public class CustomerController {
     @PatchMapping ("/api/customer/{id}")
     public ResponseEntity<Customer> updateCustomer(@PathVariable Long id, @RequestBody Customer customer){
         return ResponseEntity.ok(customerService.update(id, customer));
+    }
+
+    //Update Customer Password
+    @PatchMapping ("/api/customer/password/{id}")
+    public ResponseEntity<String> updatePassword(@PathVariable Long id, @RequestBody LogIn logIn){
+        logInService.updatePassword(id, logIn.getPassword());
+        return ResponseEntity.ok("Password updated successfully");
     }
 
     //Get loan record based on customer id
