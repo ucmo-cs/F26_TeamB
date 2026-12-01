@@ -10,13 +10,15 @@ TODO:
 
     • When the admin creates a new loan, a customer account should be automatically generated and the customer’s account information should be automatically emailed to the provided address. 
 */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { VerticallyCenteredModal,  } from "../components/BootStrapComponents";
 export default function AdminLoanCreationPage() {
     const [showSuccesModal, setShowSuccessModal] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitted, setSubmitted] = useState(false);
     const [touchedFields, setTouchedFields] = useState({});
     const [invalidFields, setInvalidFields] = useState({});
+    const submissionInProgress = useRef(false);
 
     const validateField = (event) => {
         const { name, validity } = event.currentTarget;
@@ -29,6 +31,9 @@ export default function AdminLoanCreationPage() {
 
     const handleSubmit = async (event) => {
         event.preventDefault();
+        if (submissionInProgress.current) {
+            return;
+        }
         setSubmitted(true);
 
         const validity = {};
@@ -53,6 +58,8 @@ export default function AdminLoanCreationPage() {
             originalAmount: Number(formData.get('originalAmount')),
             interestRate: Number(formData.get('interestRate')),
         };
+        submissionInProgress.current = true;
+        setIsSubmitting(true);
         try{
             const response = await fetch('http://localhost:8081/api/loan', {
                 method: 'POST',
@@ -70,6 +77,9 @@ export default function AdminLoanCreationPage() {
         catch (error) {
             console.error('Error creating loan:', error);
             alert('Failed to create loan. Please try again.');
+        } finally {
+            submissionInProgress.current = false;
+            setIsSubmitting(false);
         }
     };
 
@@ -174,8 +184,15 @@ export default function AdminLoanCreationPage() {
                     </div>
 
                     <div className="d-grid">
-                    <button type="submit" className="btn btn-primary btn-lg">
-                        Create loan &amp; send email
+                    <button type="submit" className="btn btn-primary btn-lg" disabled={isSubmitting} aria-busy={isSubmitting}>
+                        {isSubmitting ? (
+                            <>
+                                <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                <span>Submitting request...</span>
+                            </>
+                        ) : (
+                            "Create loan & send email"
+                        )}
                     </button>
                     <button type="button" className="btn btn-outline-secondary text-black btn-lg mt-2" onClick={() => window.history.back()}>
                         Cancel
