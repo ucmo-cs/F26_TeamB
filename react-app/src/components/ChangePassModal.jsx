@@ -10,7 +10,7 @@ export function ChangePassModal({ show, handleClose }) {
     const [confirmNewPassword, setConfirmNewPassword] = useState('');
     const [error, setError] = useState('');
 
-    const API_URL = `http://localhost:8081/api/customer/password/${user.id}`;
+    const API_URL = `http://localhost:8081/api/customer/password/${1}`;
     
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -28,11 +28,11 @@ export function ChangePassModal({ show, handleClose }) {
         
         try {
             const response = await fetch(API_URL, {
-                method: 'POST',
+                method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ currentPassword, newPassword })
+                body: JSON.stringify({ ...user, password: newPassword }),
             });
 
             if (!response.ok) {
@@ -44,7 +44,7 @@ export function ChangePassModal({ show, handleClose }) {
             Alert('Password changed successfully. Please log in again.');
             handleClose();
         } catch (err) {
-            setError('Failed to change password. Please check your current password and try again.');
+            setError(err.message || 'An error occurred while changing the password.');
         }
     };
 

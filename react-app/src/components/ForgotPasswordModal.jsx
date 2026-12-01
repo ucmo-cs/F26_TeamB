@@ -7,7 +7,7 @@ import { Modal, Button, Form } from 'react-bootstrap';
 
 export function ForgotPasswordModal({ show, handleClose }) {
   const [email, setEmail] = useState('');
-const ForgotPassword_API = 'http://localhost:8081/api/login/forgot-password';
+const ForgotPassword_API = 'http://localhost:8081/api/login/forget';
 
 
     const handleSubmit = (e) => {
