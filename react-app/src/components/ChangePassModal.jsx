@@ -4,13 +4,13 @@ import { Modal, Button, Form } from 'react-bootstrap';
 import { useAuth } from '../contexts/AuthContext';
 
 export function ChangePassModal({ show, handleClose }) {
-    const { user } = useAuth();
+    const { user, changeUser } = useAuth();
     const [currentPassword, setCurrentPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
     const [confirmNewPassword, setConfirmNewPassword] = useState('');
     const [error, setError] = useState('');
 
-    const API_URL = `http://localhost:8081/api/customer/password/${1}`;
+    const API_URL = `http://localhost:8081/api/customer/password/${user.customerId}`;
     
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -40,8 +40,8 @@ export function ChangePassModal({ show, handleClose }) {
             }
 
             setError('');
+            changeUser({ ...user, password: newPassword });
 
-            Alert('Password changed successfully. Please log in again.');
             handleClose();
         } catch (err) {
             setError(err.message || 'An error occurred while changing the password.');

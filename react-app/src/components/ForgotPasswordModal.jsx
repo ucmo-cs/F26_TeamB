@@ -19,6 +19,7 @@ const ForgotPassword_API = 'http://localhost:8081/api/login/forget';
       body: JSON.stringify({ email }),
     })
     setEmail('');
+    handleClose();
 
   }
 
