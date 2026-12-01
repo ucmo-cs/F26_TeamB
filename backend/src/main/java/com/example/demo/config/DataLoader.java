@@ -30,6 +30,9 @@ public class DataLoader implements CommandLineRunner{
 
 	@Override
 	public void run(String... args) throws Exception {
+		if (loginRepo.count() > 0) {
+			return; // already seeded on an earlier start
+		}
 		LogIn admin = new LogIn(null, "Larry", "James", "admin", "admin", "admin", null);
 		LogIn customer = new LogIn(null, "John", "Smith", "customer", "customer", "customer",1L);
 		Customer myCustomer = new Customer(null, "John","Smith", "johnsmith@example.com", "123-456-7890", "Big Bank", 123456789, 12345);

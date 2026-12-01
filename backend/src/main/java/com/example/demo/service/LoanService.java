@@ -56,9 +56,25 @@ public class LoanService {
     }
 
     //Returns a loan based on the loan id
+    //Returns a loan based on the loan id
     public Loan getLoanById(Long id){
         return loanRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    //Returns the minimum payment for a frequency without saving anything (used by the edit schedule page)
+    public long getMinimumPayment(Long id, String paymentFrequency) {
+        Loan loan = getLoanById(id);
+        Loan copy = new Loan();
+        copy.setRemainingBalance(loan.getRemainingBalance());
+        copy.setLoanDate(loan.getLoanDate());
+        copy.setInterestRate(loan.getInterestRate());
+        copy.setMonthsToEndDate(loan.getMonthsToEndDate() == null || loan.getMonthsToEndDate() == 0 ? 12 : loan.getMonthsToEndDate()); // new loans have no term until first save; same 12-month default as update()
+        // Huge planned payment so the calculator's payoff loop ends after one step;
+        // the minimum is worked out before that loop, so it isn't affected.
+        copy.setScheduledPaymentAmount(Long.MAX_VALUE);
+        loanPaymentCalculationService.calculatePayoffDateAndTotal(copy, paymentFrequency);
+        return copy.getMinimumScheduledPaymentAmount();
     }
 
     //Changes the scheduled payment amount in a loan
@@ -68,7 +84,9 @@ public class LoanService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
         loan.setPaymentFrequency(updates.getPaymentFrequency());
-        if (loan.getMonthsToEndDate() == 0){
+        if (updates.getMonthsToEndDate() != null) {
+            loan.setMonthsToEndDate(checkTerm(updates.getMonthsToEndDate()));
+        } else if (loan.getMonthsToEndDate() == null || loan.getMonthsToEndDate() == 0) {
             loan.setMonthsToEndDate(12);
         }
         if (updates.getScheduledPaymentAmount() != null) {
@@ -81,5 +99,14 @@ public class LoanService {
         // Scheduled Payment Amount set in LoanPaymentCalcService
 
         return loanRepository.save(loan);
+    }
+    private int checkTerm(Integer months) {
+        if (months == null || months == 0) {
+            return 12;
+        }
+        if (months < 12 || months > 60) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "monthsToEndDate must be between 12 and 60");
+        }
+        return months;
     }
 }

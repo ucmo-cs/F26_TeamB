@@ -27,7 +27,7 @@ public class Loan {
 
     private LocalDate loanDate;                 // date the loan was taken out
     private LocalDate loanEndDate;              // Date at which loan is completely paid off
-    private int monthsToEndDate = 12;                // months until the end date is reached
+    private Integer monthsToEndDate;                // months until the end date is reached
 
     private long originalAmount;                // The original amount of money the loan was.
     private Long remainingBalance;              // amount still owed.

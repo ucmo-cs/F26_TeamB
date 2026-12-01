@@ -5,3 +5,7 @@ React and bootstrap frontend website with a spring boot backend for a loan repay
 1. navigate to the react-app folder and open it in a terminal or IDE make sure you are in that folder before running the next commands
 2. npm install
 3. npm run dev 
+
+To run backend
+4. Run setupMySQL
+5. Run DemoApplication

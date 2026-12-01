@@ -40,6 +40,13 @@ public class LoanController {
         return ResponseEntity.ok(loanService.update(id, loan));
     }
 
+    // GET http://localhost:8081/api/loans/{id}/minimum?paymentFrequency=Monthly
+    // Returns the minimum payment for that frequency. Nothing is saved.
+    @GetMapping("/loans/{id}/minimum")
+    public Long getMinimumPayment(@PathVariable Long id, @RequestParam String paymentFrequency) {
+        return loanService.getMinimumPayment(id, paymentFrequency);
+    }
+
     // Get http://localhost:8081/api/loans/{id}
     // Returns a loan based on the loan id
     @GetMapping("/loans/{id}")
