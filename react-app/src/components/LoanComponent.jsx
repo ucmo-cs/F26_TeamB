@@ -18,7 +18,7 @@ o A minimum monthly payment, calculated using the Standard Amortization Formula.
 */
 
 const formatDate = (dateString) => {
-    const options = { year: 'numeric', month: 'long', day: 'numeric' };
+    const options = { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' };
     return new Date(dateString).toLocaleDateString('en-US', options);
 };
 
@@ -109,7 +109,7 @@ export function LoanComponent() {
                         value={customerLoanInfo ? formatDate(customerLoanInfo.loanEndDate) : '-'}
                     />
                     <DetailRow
-                        label="Minimum Monthly Payment"
+                        label="Minimum Scheduled Payment"
                         value={customerLoanInfo ? toCurrency(customerLoanInfo.minimumScheduledPaymentAmount) : '-'}
                     />
                 </ListGroup>
