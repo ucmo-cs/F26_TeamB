@@ -78,7 +78,7 @@ public class LogInService {
 		logInRepository.save(credentials);
 
 		//Sends an email to the customer with the temporary password
-		emailService.sendEmail(customer.getEmail(), "Password reset", "Your username is: " + username + "Your temporary password is: " + temporaryPassword);
+		emailService.sendEmail(customer.getEmail(), "Password reset", "Your username is: " + username + "\nYour temporary password is: " + temporaryPassword);
 		return credentials;
 	}
 
