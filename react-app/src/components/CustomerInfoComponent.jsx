@@ -54,7 +54,7 @@ const getInitials = (customerInfo) => {
 };
 
 const formatDate = (dateString) => {
-    const options = { year: 'numeric', month: 'long', day: 'numeric' };
+    const options = { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' };
     return new Date(dateString).toLocaleDateString('en-US', options);
 };
  
@@ -122,7 +122,7 @@ export function CustomerInfoComponent() {
                                 <InfoRow label="Routing number" value={customerInfo?.bankRoutingNumber} />
                                 <InfoRow label="Account number" value={customerInfo?.bankAccountNumber} />
                                 <InfoRow
-                                    label="Calculated pay-off date"
+                                    label="Pay-off date"
                                     value={customerLoanInfo ? formatDate(customerLoanInfo.loanEndDate) : '-'}
                                 />
                             </ListGroup>

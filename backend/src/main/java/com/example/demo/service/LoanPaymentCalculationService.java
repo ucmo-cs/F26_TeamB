@@ -39,11 +39,15 @@ public class LoanPaymentCalculationService {
         // Amoritization formula (partial). 1 Problem. It is not setup for years. Instead of recurring it needs to be total number of payments.
         double periodicInterest = interest / recurring; // This adjusts interest so that payment amount is geared for 1 year.
         paymentAmount = (long) Math.ceil(remainingBalance * ((periodicInterest * Math.pow(1 + periodicInterest, paymentsLeft)) / (Math.pow(1 + periodicInterest, paymentsLeft) - 1)));
-        // Past the payoff-by date (loanDate + monthsToEndDate): the whole remaining balance,
-        // plus this period's interest, is due in the next/current payment.
+        // Past the payoff-by date (loanDate + monthsToEndDate): the whole remaining balance
+        // is due now in one payment. No interest, and the same for Monthly/Bi-weekly/Weekly.
         boolean pastPayoffDate = paymentsPassed >= totalPayments || LocalDate.now().isAfter(loan.getLoanDate().plusMonths(loan.getMonthsToEndDate())); // Also true on the last payment's due date
         if (pastPayoffDate) {
-            paymentAmount = remainingBalance + Math.round(remainingBalance * periodicInterest);
+            loan.setMinimumScheduledPaymentAmount(remainingBalance);
+            loan.setScheduledPaymentAmount(remainingBalance);
+            loan.setTotalAndInterest(remainingBalance);
+            loan.setLoanEndDate(LocalDate.now());
+            return; // skip the schedule/interest loop below
         }
         loan.setMinimumScheduledPaymentAmount(paymentAmount);
 
@@ -56,7 +60,7 @@ public class LoanPaymentCalculationService {
         }
 
         while(true) {
-            if(remainingBalance <= 0){
+            if (remainingBalance <= 0) {
                 totalPlusInterest += remainingBalance; // if remaining balance a negative remove from total amount paid since not paid
                 // Rounding has to be earlier Math.round(totalPlusInterest); // Round it so that it is a dollar.
                 loan.setLoanEndDate(recurring == 12 ? loan.getLoanDate().plusMonths(paymentsMade) : loan.getLoanDate().plusWeeks(paymentsMade * 52L / recurring)); // Monthly: whole months. Bi-weekly/weekly: whole weeks (26 bi-weekly payments = 364 days, not 365)
@@ -74,9 +78,6 @@ public class LoanPaymentCalculationService {
             remainingBalance += Math.round(remainingBalance * (interest / recurring)); // annual interest so only a twelfth of interest is applied in a month
             remainingBalance -= paymentAmount;
             totalPlusInterest += paymentAmount;
-        }
-        if (pastPayoffDate) {
-            loan.setLoanEndDate(LocalDate.now());   // paid off now (the loop above dates it from the loan start)
         }
     }
 }

@@ -72,12 +72,13 @@ public class LogInService {
 
 		//Sets the customer's password to the temporary password
 		LogIn credentials = logInRepository.findByCustomerId(customer.getId());
+		String username = credentials.getUserName();
 		String temporaryPassword = generateTemporaryPassword();
 		credentials.setPassword(temporaryPassword);
 		logInRepository.save(credentials);
 
 		//Sends an email to the customer with the temporary password
-		emailService.sendEmail(customer.getEmail(), "Password reset", "Your temporary password is: " + temporaryPassword);
+		emailService.sendEmail(customer.getEmail(), "Password reset", "Your username is: " + username + "\nYour temporary password is: " + temporaryPassword);
 		return credentials;
 	}
 
