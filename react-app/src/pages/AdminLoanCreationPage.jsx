@@ -203,7 +203,7 @@ export default function AdminLoanCreationPage() {
 
             <p className="italic small mt-3">
                 Note: Upon creating a new loan, a customer account will be automatically generated and the
-                customer's account information will be emailed to the provided address.
+                customer's account information will be sent to the provided email address.
             </p>
             {showSuccesModal && (
                 <VerticallyCenteredModal
