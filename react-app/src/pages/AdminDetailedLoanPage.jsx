@@ -1,18 +1,3 @@
-/*
-TODO: 	
-	• By clicking into one of the loans, the admin should be taken to a page dedicated to that loan where they see the following:  
-        o The name of the customer who owns the loan.  
-		o The date the loan was taken out.  
-		o The amount of the loan that is still owed.  
-		o The original amount of the loan.  
-		o The loan’s interest rate.   
-		o The email address of the customer who owns the loan.  
-		o The phone number of the customer who owns the loan.  
-		o Bank and account details for automatic payments.  
-		o The customer’s scheduled automatic payments.  
-		o A calculated pay-off date for the loan based on interest rate and scheduled payments.  
-*/
-
 // admin page for a specific loan, routed here by clicking on specific loan in table on AdminPage.jsx. 
 import { useState, useEffect} from "react";
 import { useParams } from "react-router-dom";
@@ -164,24 +149,6 @@ export default function AdminDetailedLoanPage() {
                     <span>{currency(paidAmount)} paid</span>
                     <span>{currency(remainingBalance)} remaining</span>
                 </div>
-{/* This is the timeline that shows the loan origination, current balance, and projected payoff date.  I commented it out for now because it might be extraneous for project requirements.
-                <div className="payment-timeline mt-4">
-                    <div className="payment-timeline-step complete">
-                        <span className="payment-timeline-dot" />
-                        <strong>Loan originated</strong>
-                        <span>{formatDate(loanDetails.loanDate)}</span>
-                    </div>
-                    <div className="payment-timeline-step current">
-                        <span className="payment-timeline-dot" />
-                        <strong>Current balance</strong>
-                        <span>{currency(remainingBalance)} outstanding</span>
-                    </div>
-                    <div className="payment-timeline-step">
-                        <span className="payment-timeline-dot" />
-                        <strong>Projected payoff</strong>
-                        <span>{formatDate(loanDetails.loanEndDate)}</span>
-                    </div>
-                </div> */}
             </section>
 
             <div className="d-flex justify-content-end mt-4">

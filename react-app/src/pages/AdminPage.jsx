@@ -1,34 +1,3 @@
-/* 
-Admin Portal Requirements:
-
-DONE: 
-	• An admin should be able to log in to an admin portal using pre-established credentials and a simple login page. Credentials can be stored in a database, but no encryption of the password is required for this project.  
-	• After logging in, an admin should have access to a screen with a table of all loans that have not been fully repaid. On this table they should see the following:  
-		o The name of the customer who owns the loan.  
-		o The date the loan was taken out.  
-		o The amount of the loan that is still owed.  
-		o The original amount of the loan.  
-		o The loan’s interest rate.  
-TODO: 	
-	• By clicking into one of the loans, the admin should be taken to a page dedicated to that loan where they see the following:  
-		o All data listed on the table above.  
-		o The email address of the customer who owns the loan.  
-		o The phone number of the customer who owns the loan.  
-		o Bank and account details for automatic payments.  
-		o The customer’s scheduled automatic payments.  
-		o A calculated pay-off date for the loan based on interest rate and scheduled payments.  
-TODO:
-	• An admin should also be able to access a screen for inputting new loans. When creating a\ loan they should provide the following:  
-		o The name of the customer who owns the loan.  
-		o The email address of the customer who owns the loan.  
-		o The phone number of the customer who owns the loan.  
-		o The date the loan was taken out.  
-		o The original amount of the loan.  
-		o The loan’s interest rate.
-
-• When the admin creates a new loan, a customer account should be automatically generated and the customer’s account information should be automatically emailed to the provided address. 
-*/
-
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 
@@ -44,7 +13,7 @@ export default function AdminPage() {
 				const fetchLoans = async () => {
 						try {
 							setLoading(true);
-							const response = await fetch('http://localhost:8081/api/admin'); // !important Adjust the URL to backend endpoint
+							const response = await fetch('http://localhost:8081/api/admin');
 							
 							if (!response.ok) {
 								throw new Error('Failed to load loan data.');
@@ -99,7 +68,6 @@ export default function AdminPage() {
 		else{
 			return (	
 			<div className="flex text-center content-center align-middle p-5 rounded bg-light shadow-sm">
-				{/* <h1>Welcome, Admin</h1> */}
 				<p className="loan-details-eyebrow h4 mb-3">Table of all unpaid loans</p>
 				<div className="loan-details h6 mb-3">Click on a loan to view more details</div>
 				<div className="mb-3">

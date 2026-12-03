@@ -1,31 +1,22 @@
-/*
-TODO:
-	• An admin should also be able to access a screen for inputting new loans. When creating a loan they should provide the following:  
-		o The name of the customer who owns the loan.  
-		o The email address of the customer who owns the loan.  
-		o The phone number of the customer who owns the loan.  
-		o The date the loan was taken out.  
-		o The original amount of the loan.  
-		o The loan’s interest rate.
-
-    • When the admin creates a new loan, a customer account should be automatically generated and the customer’s account information should be automatically emailed to the provided address. 
-*/
 import { useRef, useState } from "react";
-import { VerticallyCenteredModal,  } from "../components/BootStrapComponents";
+import { VerticallyCenteredModal,  } from "../components/VerticallyCenteredModal";
 export default function AdminLoanCreationPage() {
     const [showSuccesModal, setShowSuccessModal] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitted, setSubmitted] = useState(false);
     const [touchedFields, setTouchedFields] = useState({});
     const [invalidFields, setInvalidFields] = useState({});
+    // Keep a synchronous guard as well as UI state so rapid clicks cannot start two requests.
     const submissionInProgress = useRef(false);
 
+    // Track native browser constraint validation as users edit or leave each field.
     const validateField = (event) => {
         const { name, validity } = event.currentTarget;
         setTouchedFields((fields) => ({ ...fields, [name]: true }));
         setInvalidFields((fields) => ({ ...fields, [name]: !validity.valid }));
     };
 
+    // Delay showing errors until a field is touched, but show every error after a submit attempt.
     const fieldClassName = (name) =>
         `form-control${(submitted || touchedFields[name]) && invalidFields[name] ? " is-invalid" : ""}`;
 
@@ -36,6 +27,7 @@ export default function AdminLoanCreationPage() {
         }
         setSubmitted(true);
 
+        // Check every named control so all invalid fields are highlighted on the first submit.
         const validity = {};
         Array.from(event.currentTarget.elements).forEach((element) => {
             if (element.name) {
@@ -48,6 +40,7 @@ export default function AdminLoanCreationPage() {
             return;
         }
 
+        // Convert the segmented phone number and numeric inputs to the backend's expected shape.
         const formData = new FormData(event.target);
         const loanData = { // send this to backend to create new loan and send email to customer.
             customerFirstName: formData.get('firstName'),
@@ -58,6 +51,7 @@ export default function AdminLoanCreationPage() {
             originalAmount: Number(formData.get('originalAmount')),
             interestRate: Number(formData.get('interestRate')),
         };
+        // Set the ref before awaiting the request to block duplicate submissions immediately.
         submissionInProgress.current = true;
         setIsSubmitting(true);
         try{
@@ -84,6 +78,7 @@ export default function AdminLoanCreationPage() {
     };
 
     const setToday = () => {
+        // Build the date from local calendar parts; ISO conversion via toISOString can shift the day by timezone.
         const today = new Date();
         const localDate = [
                 today.getFullYear(),
@@ -91,6 +86,7 @@ export default function AdminLoanCreationPage() {
                 String(today.getDate()).padStart(2, "0"),
             ].join("-");
         
+        // The date input is uncontrolled, so update its DOM value and synchronize validation state directly.
         document.getElementById("loanDate").value = localDate;
         setTouchedFields((fields) => ({ ...fields, loanDate: true }));
         setInvalidFields((fields) => ({ ...fields, loanDate: false }));
@@ -108,6 +104,7 @@ export default function AdminLoanCreationPage() {
                 <form onSubmit={handleSubmit}>
                     <h2 className="h6 text-capitalize text-black mb-3">Customer Information</h2>
                     
+                    {/* Required fields use native constraints; errors are surfaced on change or submit. */}
                     <div className="row mb-3 align-items-center">
                         <label htmlFor="firstName" className="col-sm-4 col-form-label">First name</label>
                         <div className="col-sm-8">
@@ -141,6 +138,7 @@ export default function AdminLoanCreationPage() {
                             <p className="align-self-center mb-0"> - </p>
                             <input type="tel" className={fieldClassName("phoneNumberPt3")} id="phoneNumberPt3" name="phoneNumberPt3" minLength="4" maxLength="4" pattern="^\d{4}$" onBlur={validateField} onChange={validateField} required/>
                         </div>
+                        {/* Treat the three phone controls as one value when presenting validation feedback. */}
                         <div className="invalid-feedback d-block">
                             {["phoneNumberPt1", "phoneNumberPt2", "phoneNumberPt3"].some((name) => (submitted || touchedFields[name]) && invalidFields[name])
                                 ? "Enter a phone number in the format 000-000-0000."
@@ -178,7 +176,7 @@ export default function AdminLoanCreationPage() {
                         <div className="input-group">
                         <input type="number" className={fieldClassName("interestRate")} id="interestRate" name="interestRate" min="0" max="100" step="0.01" onBlur={validateField} onChange={validateField} required />
                         <span className="input-group-text">%</span>
-                        <div className="invalid-feedback">Enter a rate with up to two decimal places.</div>
+                        <div className="invalid-feedback">Enter a rate between 0 and 100 with up to two decimal places.</div>
                         </div>
                     </div>
                     </div>
@@ -187,6 +185,7 @@ export default function AdminLoanCreationPage() {
                     <button type="submit" className="btn btn-primary btn-lg" disabled={isSubmitting} aria-busy={isSubmitting}>
                         {isSubmitting ? (
                             <>
+                                {/* Indicate the in-flight request and prevent another click until it settles. */}
                                 <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
                                 <span>Submitting request...</span>
                             </>

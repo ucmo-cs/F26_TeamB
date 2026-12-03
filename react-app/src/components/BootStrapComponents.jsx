@@ -1,7 +1,7 @@
 // import React from 'react'
 import '../Custom.scss'
 import '../App.css'
-import { Container, Button, Nav, Navbar, Form, Alert, Modal } from 'react-bootstrap'; 
+import { Container, Button, Nav, Navbar, Form, Alert} from 'react-bootstrap'; 
 import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
@@ -123,76 +123,4 @@ function LoginComponent(){
     )
   }
 
-function LoanTable({ loans }) {
-  return (
-    <div className="table-responsive rounded border bg-white shadow-sm">
-      <table className="table table-striped table-hover align-middle mb-0">
-        <thead className="table-light text-uppercase small text-secondary">
-          <tr>
-            <th scope="col" className="px-4 py-3 text-nowrap">Customer Name</th>
-            <th scope="col" className="px-4 py-3 text-nowrap">Loan Start Date</th>
-            <th scope="col" className="px-4 py-3 text-nowrap">Principal Amount</th>
-            <th scope="col" className="px-4 py-3 text-nowrap">Balance Remaining</th>
-            <th scope="col" className="px-4 py-3 text-nowrap">Interest Rate</th>
-          </tr>
-        </thead>
-        <tbody>
-          {loans.map((loan) => (
-            <tr key={loan.id}>
-              <td className="px-4 py-3">
-                <Link to={`/admin/detailed/${loan.id}`} className="fw-medium text-decoration-none">
-                {/* If customer info is not found, display "Customer not found" */}
-                  {loan.customerFirstName && loan.customerLastName
-                    ? `${loan.customerFirstName} ${loan.customerLastName}`
-                    : loan.customerId ? "Customer not found" : "No customer associated"}
-                </Link>
-              </td>
-
-              <td className="px-4 py-3">  
-                {(() => {
-                          if (!loan.loanDate) return '';
-                          const [year, month, day] = loan.loanDate.split('-');
-                          return `${month}/${day}/${year}`;
-                        })()}</td> {/* format for better readability  MM/DD/YYYY*/}
-              <td className="px-4 py-3">${loan.originalAmount.toLocaleString({ style: 'currency', currency: 'USD' })}</td>
-              <td className="px-4 py-3">${loan.remainingBalance.toLocaleString({ style: 'currency', currency: 'USD' })}</td>
-              <td className="px-4 py-3">{loan.interestRate}%</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-
-  function VerticallyCenteredModal({ show, onHide }) {
-    return (
-      <Modal 
-        show={show} 
-        onHide={onHide}
-        size="lg"
-        aria-labelledby="contained-modal-title-vcenter"
-        centered
-      >
-        <Modal.Header closeButton>
-          <Modal.Title id="contained-modal-title-vcenter">
-            Loan Created Successfully
-          </Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          {/* <h4>Centered Modal</h4> */}
-          <p>
-            Loan creation successful and the customer's account information has been sent to their email.
-          </p>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button onClick={onHide}>Close</Button>
-        </Modal.Footer>
-      </Modal>
-    );
-  }
-
-
-
-export {NaviBar, LoginComponent, LoanTable, VerticallyCenteredModal};
+export {NaviBar, LoginComponent};
